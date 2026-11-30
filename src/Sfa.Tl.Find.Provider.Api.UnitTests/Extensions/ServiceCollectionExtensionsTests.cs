@@ -20,7 +20,7 @@ public class ServiceCollectionExtensionsTests
 
         services.AddApiVersioningPolicy();
 
-        services.Should().Contain(t => t.ServiceType.Name == "IApiVersionRoutePolicy");
+        services.Should().Contain(t => t.ImplementationType != null && t.ImplementationType.Name == "ApiVersionMatcherPolicy");
     }
 
     [Fact]

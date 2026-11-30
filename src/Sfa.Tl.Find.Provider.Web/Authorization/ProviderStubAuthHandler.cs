@@ -13,10 +13,9 @@ public class ProviderStubAuthHandler : AuthenticationHandler<AuthenticationSchem
     public ProviderStubAuthHandler(
         IOptionsMonitor<AuthenticationSchemeOptions> options,
         UrlEncoder encoder,
-        ISystemClock clock,
         IHttpContextAccessor httpContextAccessor,
         ILoggerFactory logger)
-        : base(options, logger, encoder, clock)
+        : base(options, logger, encoder)
     {
         _httpContextAccessor = httpContextAccessor ?? throw new ArgumentNullException(nameof(httpContextAccessor));
     }

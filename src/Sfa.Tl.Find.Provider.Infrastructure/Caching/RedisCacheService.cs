@@ -21,7 +21,7 @@ public class RedisCacheService : ICacheService
         key = CacheKeys.GenerateTypedCacheKey<T>(key);
         var database = GetDatabase();
         var cachedValue = await database.StringGetAsync(key);
-        return cachedValue.HasValue ? JsonSerializer.Deserialize<T>(cachedValue!) : default;
+        return cachedValue.HasValue ? JsonSerializer.Deserialize<T>((string)cachedValue!) : default;
     }
 
     public Task<bool> KeyExists<T>(string key)

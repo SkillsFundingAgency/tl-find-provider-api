@@ -42,11 +42,11 @@ public class AccountControllerBuilder
                 OpenIdConnectDefaults.DisplayName,
                 typeof(IAuthenticationHandler))));
 
-        var systemClock = Substitute.For<ISystemClock>();
+        var timeProvider = TimeProvider.System;
 
         var services = new ServiceCollection();
         services.AddSingleton(authenticationService);
-        services.AddSingleton(systemClock);
+        services.AddSingleton(timeProvider);
         services.AddSingleton(authSchemaProvider);
 
         var claims = new List<Claim>
