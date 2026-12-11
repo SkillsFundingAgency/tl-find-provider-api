@@ -1,5 +1,4 @@
-﻿using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using System.Text.Json;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -100,12 +99,8 @@ public static class AuthenticationExtensions
             options.CallbackPath = new PathString("/auth/cb");
             options.SignedOutCallbackPath = "/signout/complete";
             options.SignedOutRedirectUri = "/signout-complete";
-            options.SecurityTokenValidator = new JwtSecurityTokenHandler
-            {
-                InboundClaimTypeMap = new Dictionary<string, string>(),
-                TokenLifetimeInMinutes = cookieAndSessionTimeout,
-                SetDefaultTimesOnTokenCreation = true
-            };
+            // Keep original claim names (e.g. "sub", "email") - OnTokenValidated relies on them
+            options.MapInboundClaims = false;
             options.ProtocolValidator = new OpenIdConnectProtocolValidator
             {
                 RequireSub = true,
@@ -153,7 +148,8 @@ public static class AuthenticationExtensions
                 {
                     var claims = new List<Claim>();
 
-                    var organisation = ctx.Principal.FindFirst("Organisation");
+                    // Claim lookups are case-sensitive with the JsonWebTokenHandler (CaseSensitiveClaimsIdentity)
+                    var organisation = ctx.Principal.FindFirst("organisation");
                     if (organisation?.Value != null)
                     {
                         var organisationId = JsonDocument
