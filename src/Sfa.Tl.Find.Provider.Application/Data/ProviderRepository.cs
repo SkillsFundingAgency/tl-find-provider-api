@@ -45,7 +45,7 @@ public class ProviderRepository : IProviderRepository
                     var key = $"{p.UkPrn}";
                     if (!providerDetailResults.TryGetValue(key, out var provider))
                     {
-                        providerDetailResults.Add(key, provider = 
+                        providerDetailResults.Add(key, provider =
                             new ProviderDetail
                             {
                                 UkPrn = p.UkPrn,
@@ -267,13 +267,21 @@ public class ProviderRepository : IProviderRepository
         using var connection = _dbContextWrapper.CreateConnection();
 
         var providerSearchResults = new Dictionary<string, ProviderSearchResult>();
+        var filteredRouteIds = routeIds?
+            .Where(id => id > 0)
+            .ToList()
+            ?? new List<int>();
+        var filteredQualificationIds = qualificationIds?
+            .Where(id => id > 0)
+            .ToList()
+            ?? new List<int>();
 
         _dynamicParametersWrapper.CreateParameters(new
         {
             fromLatitude = fromGeoLocation.Latitude,
             fromLongitude = fromGeoLocation.Longitude,
-            routeIds = routeIds?.AsTableValuedParameter("dbo.IdListTableType"),
-            qualificationIds = qualificationIds?.AsTableValuedParameter("dbo.IdListTableType"),
+            routeIds = filteredRouteIds.AsTableValuedParameter("dbo.IdListTableType"),
+            qualificationIds = filteredQualificationIds.AsTableValuedParameter("dbo.IdListTableType"),
             page,
             pageSize
         })
