@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Asp.Versioning;
+using Microsoft.AspNetCore.Mvc;
 using Sfa.Tl.Find.Provider.Api.Attributes;
 using Sfa.Tl.Find.Provider.Application.Interfaces;
 using System.IO.Compression;
@@ -26,10 +27,11 @@ public class DataImportController : ControllerBase
     [HttpGet]
     [HttpPost]
     [Route("towns")]
+    [Consumes("multipart/form-data")]
     [ProducesResponseType(StatusCodes.Status202Accepted)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-    public async Task<IActionResult> UploadTowns([FromForm] IFormFile file)
+    public async Task<IActionResult> UploadTowns(IFormFile file)
     {
         _logger.LogInformation($"{nameof(DataImportController)} {nameof(UploadTowns)} called.");
         try

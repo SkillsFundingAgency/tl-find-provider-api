@@ -307,4 +307,44 @@ public class ProviderRepositoryTests
 
         searchResultsList.First().Validate(expectedResult);
     }
+
+    [Fact]
+    public async Task Search_With_Null_Filters_Creates_TableValued_Parameters()
+    {
+        var fromGeoLocation = GeoLocationBuilder.BuildValidPostcodeLocation();
+        var (dbContextWrapper, dbConnection) = new DbContextWrapperBuilder()
+            .BuildSubstituteWrapperAndConnection();
+
+        var dynamicParametersWrapper = new DynamicParametersWrapperBuilder().Build();
+
+        dbContextWrapper
+            .QueryAsync<ProviderSearchResult, DeliveryYearSearchResult, RouteDto, QualificationDto, ProviderSearchResult>(
+                dbConnection,
+                "SearchProviders",
+                Arg.Any<Func<ProviderSearchResult, DeliveryYearSearchResult, RouteDto, QualificationDto, ProviderSearchResult>>(),
+                Arg.Any<object>(),
+                splitOn: Arg.Any<string>(),
+                commandType: CommandType.StoredProcedure)
+            .Returns(Array.Empty<ProviderSearchResult>())
+            .AndDoes(_ => dynamicParametersWrapper.AddParameter("totalLocationsCount", 0, DbType.Int32));
+
+        var repository = new ProviderRepositoryBuilder()
+            .Build(dbContextWrapper, dynamicParametersWrapper);
+
+        var result = await repository.Search(fromGeoLocation, null, null, 0, 5);
+
+        result.SearchResults.Should().BeEmpty();
+
+        var template = dynamicParametersWrapper.DynamicParameters
+            .GetDynamicTemplates()
+            ?.Single();
+        template.Should().NotBeNull();
+
+        var templatePropertyNames = template!
+            .GetType()
+            .GetProperties()
+            .Select(property => property.Name);
+        templatePropertyNames.Should().Contain("routeIds");
+        templatePropertyNames.Should().Contain("qualificationIds");
+    }
 }

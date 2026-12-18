@@ -33,10 +33,10 @@ public class ProviderNotificationEmailJob : IJob
                 return;
             }
 
-            var frequencyString = context
-                .JobDetail
-                .JobDataMap
-                .GetString(JobDataKeys.NotificationFrequency);
+            var jobDataMap = context.JobDetail.JobDataMap;
+            var frequencyString = jobDataMap.ContainsKey(JobDataKeys.NotificationFrequency)
+                ? jobDataMap.GetString(JobDataKeys.NotificationFrequency)
+                : null;
 
             if (!Enum.TryParse<NotificationFrequency>(frequencyString, out var frequency))
             {

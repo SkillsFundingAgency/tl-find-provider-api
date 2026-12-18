@@ -1,9 +1,10 @@
-﻿using System.Net;
+﻿using Asp.Versioning;
+using System.Net;
 using System.Net.Http.Headers;
 using AspNetCoreRateLimit;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 using Notify.Client;
 using Notify.Interfaces;
 using Quartz;
@@ -33,7 +34,8 @@ public static class ServiceCollectionExtensions
                 Constants.DefaultApiMinorVersion);
             config.AssumeDefaultVersionWhenUnspecified = true;
             config.ReportApiVersions = true;
-        });
+        })
+        .AddMvc();
 
         return services;
     }
@@ -217,8 +219,6 @@ public static class ServiceCollectionExtensions
             q.SchedulerId = "Find-Provider-Scheduler";
             q.SchedulerName = "Find a Provider Quartz Scheduler";
 
-            q.UseMicrosoftDependencyInjectionJobFactory();
-
             q.UsePersistentStore(x =>
             {
                 x.UseProperties = true;
@@ -228,7 +228,7 @@ public static class ServiceCollectionExtensions
                     c.CheckinInterval = TimeSpan.FromSeconds(10);
                 });
                 x.UseSqlServer(sqlConnectionString);
-                x.UseJsonSerializer();
+                x.UseNewtonsoftJsonSerializer();
             });
 
             q.AddJobAndTrigger<CourseDataImportJob>(
